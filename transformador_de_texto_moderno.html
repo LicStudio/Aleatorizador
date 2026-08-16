@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformador de Texto Moderno</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b; /* zinc-950 */
+        }
+        
+        textarea::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #18181b; /* zinc-900 */
+            border-radius: 8px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #3f3f46; /* zinc-700 */
+            border-radius: 8px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #52525b; /* zinc-600 */
+        }
+        
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body class="text-zinc-300 min-h-screen flex flex-col selection:bg-indigo-500/30">
+
+    <header class="w-full p-6 border-b border-white/5 bg-zinc-900/50">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex-1">
+                <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+                    Transformador de Texto
+                </h1>
+                <p class="text-zinc-500 mt-1 text-sm font-medium">Modo actual: <span id="modeLabel" class="text-indigo-400 font-bold">Básico</span> | Seguridad: <span id="securityLabel" class="text-zinc-500 font-bold">Inactiva</span></p>
+            </div>
+            
+            <div class="flex p-1 bg-zinc-800/80 rounded-lg border border-white/10 shadow-inner">
+                <button id="basicBtn" class="px-5 py-1.5 rounded-md bg-indigo-600 text-white text-sm font-semibold shadow-md transition-all">
+                    Básico
+                </button>
+                <button id="extremeBtn" class="px-5 py-1.5 rounded-md text-zinc-400 hover:text-zinc-200 text-sm font-medium transition-all">
+                    Extremo
+                </button>
+            </div>
+
+            <div class="flex gap-3 flex-1 justify-end items-center flex-wrap md:flex-nowrap">
+                <button id="disorderBtn" class="px-4 py-1.5 rounded-lg bg-zinc-800/80 border border-white/10 hover:bg-zinc-700 text-zinc-400 transition-all text-sm font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                    Desordenar
+                </button>
+                
+                <button id="securityBtn" class="px-4 py-1.5 rounded-lg bg-zinc-800/80 border border-white/10 hover:bg-zinc-700 text-zinc-400 transition-all text-sm font-semibold flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Seguridad Máxima
+                </button>
+
+                <div class="w-px h-6 bg-white/10 hidden md:block"></div>
+                <button id="clearBtn" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors text-sm font-semibold flex items-center gap-2 border border-white/5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    Limpiar
+                </button>
+                <button id="copyBtn" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors text-sm font-semibold flex items-center gap-2 shadow-lg shadow-indigo-500/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Copiar Resultado
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6 flex flex-col md:flex-row gap-6">
+        
+        <!-- Contenedor Izquierdo (Entrada) -->
+        <div class="flex-1 flex flex-col min-h-[40vh] md:min-h-0 glass-panel rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-5 py-3 border-b border-white/5 bg-zinc-800/30 flex items-center justify-between">
+                <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest">Texto Original</span>
+                <div class="w-2 h-2 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse"></div>
+            </div>
+            <textarea id="inputText" 
+                class="flex-1 w-full p-5 bg-transparent text-zinc-100 text-lg md:text-xl leading-relaxed resize-none focus:outline-none placeholder-zinc-700" 
+                placeholder="Escribe tu texto aquí..."></textarea>
+        </div>
+
+        <!-- Flecha central -->
+        <div class="hidden md:flex items-center justify-center text-zinc-600">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+        </div>
+
+        <!-- Contenedor Derecho (Salida) -->
+        <div class="flex-1 flex flex-col min-h-[40vh] md:min-h-0 glass-panel rounded-2xl shadow-xl overflow-hidden relative">
+            <div class="px-5 py-3 border-b border-white/5 bg-zinc-800/30 flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-400 uppercase tracking-widest">Resultado Transformado</span>
+            </div>
+            <textarea id="outputText" readonly
+                class="flex-1 w-full p-5 bg-transparent text-purple-100/90 text-lg md:text-xl leading-relaxed resize-none focus:outline-none placeholder-zinc-700"
+                placeholder="El resultado se mostrará aquí en tiempo real..."></textarea>
+                
+            <!-- Toast Notification flotante -->
+            <div id="toast" class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-zinc-800 text-white px-4 py-2 rounded-full text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+                ¡Copiado al portapapeles!
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const input = document.getElementById('inputText');
+        const output = document.getElementById('outputText');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const toast = document.getElementById('toast');
+        
+        const basicBtn = document.getElementById('basicBtn');
+        const extremeBtn = document.getElementById('extremeBtn');
+        const modeLabel = document.getElementById('modeLabel');
+        const securityLabel = document.getElementById('securityLabel');
+        const disorderBtn = document.getElementById('disorderBtn');
+        const securityBtn = document.getElementById('securityBtn');
+        
+        let currentMode = 'basic';
+        let isDisorderActive = false;
+        let isSecurityActive = false;
+
+        const isVowel = (ch) => ch && /^[aeiouáéíóúü]$/i.test(ch);
+        const isLetter = (ch) => ch && /^[a-záéíóúüñ]$/i.test(ch);
+        const isConsonant = (ch) => isLetter(ch) && !isVowel(ch);
+        
+        const formatCase = (origC, origNextC, outStr) => {
+            const hasCase = (ch) => ch && ch.toUpperCase() !== ch.toLowerCase();
+            const isUpper = (ch) => hasCase(ch) && ch === ch.toUpperCase();
+
+            if (!isUpper(origC)) return outStr.toLowerCase();
+            if (outStr.length === 1) return outStr.toUpperCase();
+            if (hasCase(origNextC) && isUpper(origNextC)) {
+                return outStr.toUpperCase();
+            }
+            return outStr.charAt(0).toUpperCase() + outStr.slice(1).toLowerCase();
+        };
+
+        function transformText(text) {
+            let result = "";
+            let i = 0;
+
+            while (i < text.length) {
+                let c = text[i];
+                let upperC = c.toUpperCase();
+                let nextChar = (i + 1 < text.length) ? text[i+1] : '';
+                let nextUpper = nextChar.toUpperCase();
+                let nextNextUpper = (i + 2 < text.length) ? text[i+2].toUpperCase() : '';
+                let prevChar = (i > 0) ? text[i-1] : '';
+                let prevUpper = prevChar.toUpperCase();
+
+                if (upperC === 'B') {
+                    result += formatCase(c, nextChar, 'V');
+                } 
+                else if (upperC === 'C') {
+                    if (['Y', 'I', 'E'].includes(nextUpper)) {
+                        result += formatCase(c, nextChar, 'Z');
+                    } else if (nextUpper === 'H') {
+                        result += formatCase(c, nextChar, 'C');
+                    } else {
+                        result += formatCase(c, nextChar, 'K'); 
+                    }
+                } 
+                else if (upperC === 'D' && currentMode === 'extreme') {
+                    if (nextUpper === 'R') {
+                        result += c;
+                    } else {
+                        result += formatCase(c, nextChar, 'TH');
+                    }
+                }
+                else if (upperC === 'F') {
+                    if (isVowel(nextChar)) {
+                        result += formatCase(c, nextChar, 'PH');
+                    } else if (isConsonant(nextChar)) {
+                        result += formatCase(c, nextChar, 'F');
+                    } else {
+                        result += c; 
+                    }
+                } 
+                else if (upperC === 'G' && currentMode === 'extreme') {
+                    if (['I', 'E'].includes(nextUpper)) {
+                        result += formatCase(c, nextChar, 'J');
+                    } else {
+                        result += c;
+                    }
+                }
+                else if (upperC === 'H') {
+                    if (prevUpper === 'S' || prevUpper === 'C') {
+                        result += formatCase(c, nextChar, 'H');
+                    }
+                } 
+                else if (upperC === 'I' && currentMode === 'extreme') {
+                    if (nextUpper === 'L' && nextNextUpper === 'L') {
+                        result += c;
+                    } else {
+                        result += formatCase(c, nextChar, 'Y');
+                    }
+                }
+                else if (upperC === 'J' && currentMode === 'extreme') {
+                    result += formatCase(c, nextChar, 'KH');
+                }
+                else if (upperC === 'K') {
+                    if (['H', 'I', 'E'].includes(nextUpper)) {
+                        result += formatCase(c, nextChar, 'K');
+                    } else {
+                        result += formatCase(c, nextChar, 'C');
+                    }
+                } 
+                else if (upperC === 'L') {
+                    let lCount = 1;
+                    while (i + lCount < text.length && text[i + lCount].toUpperCase() === 'L') {
+                        lCount++;
+                    }
+                    
+                    if (lCount >= 2) {
+                        for (let j = 0; j < lCount - 2; j++) {
+                            result += text[i + j];
+                        }
+                        let origC = text[i + lCount - 2];
+                        let origNextC = text[i + lCount - 1];
+                        result += formatCase(origC, origNextC, 'Y');
+                        
+                        i += lCount - 1; 
+                    } else {
+                        result += c; 
+                    }
+                } 
+                else if (upperC === 'Ñ') {
+                    result += formatCase(c, nextChar, 'NI');
+                } 
+                else if (upperC === 'Q') {
+                    if (nextUpper === 'U') {
+                        result += formatCase(c, nextChar, 'K');
+                        i++;
+                    } else {
+                        result += formatCase(c, nextChar, 'K');
+                    }
+                } 
+                else if (upperC === 'R' && currentMode === 'extreme') {
+                    if (nextUpper === 'R') {
+                        let isUpper = c === c.toUpperCase();
+                        result += isUpper ? ' R' : ' r';
+                        i++;
+                    } else {
+                        result += c;
+                    }
+                }
+                else if (upperC === 'S' && currentMode === 'extreme') {
+                    result += formatCase(c, nextChar, 'Z');
+                }
+                else if (upperC === 'V') {
+                    result += formatCase(c, nextChar, 'B');
+                } 
+                else if (upperC === 'W') {
+                    result += formatCase(c, nextChar, 'VU');
+                } 
+                else if (upperC === 'Y') {
+                    result += formatCase(c, nextChar, 'I');
+                } 
+                else if (upperC === 'Z') {
+                    if (currentMode === 'extreme') {
+                        result += formatCase(c, nextChar, 'S');
+                    } else if (['I', 'E'].includes(nextUpper)) {
+                        result += formatCase(c, nextChar, 'C');
+                    } else {
+                        result += formatCase(c, nextChar, 'Z');
+                    }
+                } 
+                else {
+                    result += c;
+                }
+
+                i++;
+            }
+            return result;
+        }
+        
+        // Función avanzada de división silábica en español para el botón Desordenar
+        function applyDisorder(text) {
+            let cleanText = text.replace(/\s+/g, '');
+            if (!cleanText) return '';
+
+            const isV = (ch) => ch && /[aeiouáéíóúüAEIOUÁÉÍÓÚÜ]/.test(ch);
+            const isStrong = (ch) => ch && /[aeoáéóAEOÁÉÓ]/.test(ch);
+            const isWeak = (ch) => ch && /[iuüíúIUÜÍÚ]/.test(ch);
+
+            let syllables = [];
+            let i = 0;
+            let n = cleanText.length;
+
+            while (i < n) {
+                let start = i;
+                
+                while (i < n && !isV(cleanText[i])) {
+                    i++;
+                }
+                
+                if (i >= n) {
+                    if (start < n) syllables.push(cleanText.slice(start));
+                    break;
+                }
+
+                let vStart = i;
+                i++;
+                
+                if (i < n && isV(cleanText[i])) {
+                    let v1 = cleanText[vStart];
+                    let v2 = cleanText[i];
+                    if (!(isStrong(v1) && isStrong(v2))) {
+                        let isAccentedWeak = /[íúÍÚ]/.test(v2) || /[íúÍÚ]/.test(v1);
+                        if (!isAccentedWeak) {
+                            i++;
+                            if (i < n && isV(cleanText[i])) {
+                                let v3 = cleanText[i];
+                                if (isWeak(v1) && isStrong(v2) && isWeak(v3)) {
+                                    i++;
+                                } else {
+                                    i--;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                let cStart = i;
+                let cEnd = i;
+                while (cEnd < n && !isV(cleanText[cEnd])) {
+                    cEnd++;
+                }
+                let numC = cEnd - cStart;
+
+                if (numC === 1) {
+                    if (cEnd >= n) {
+                        i = cEnd;
+                    }
+                } else if (numC === 2) {
+                    let p1 = cleanText[cStart];
+                    let p2 = cleanText[cStart + 1];
+                    let pair = (p1 + p2).toLowerCase();
+                    const inseparable = ['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'tr', 'ch', 'll', 'rr'];
+                    if (!inseparable.includes(pair)) {
+                        i++;
+                    }
+                } else if (numC >= 3) {
+                    let lastTwo = (cleanText[cStart + numC - 2] + cleanText[cStart + numC - 1]).toLowerCase();
+                    const inseparable = ['bl', 'br', 'cl', 'cr', 'dr', 'fl', 'fr', 'gl', 'gr', 'pl', 'pr', 'tr', 'ch', 'll', 'rr'];
+                    if (!(inseparable.includes(lastTwo) && numC === 3)) {
+                        i += 2;
+                    } else {
+                        i++;
+                    }
+                }
+
+                let syllable = cleanText.slice(start, i);
+                if (syllable) {
+                    syllables.push(syllable);
+                } else {
+                    i = start + 1;
+                }
+            }
+
+            let result = '';
+            for (let j = 0; j < syllables.length; j += 3) {
+                let chunk = syllables.slice(j, j + 3).join('');
+                result += (result ? ' ' : '') + chunk;
+            }
+            return result;
+        }
+        
+        function applySecurity(text) {
+            let res = text;
+            
+            res = res.replace(/CH/g, 'Ч')
+                     .replace(/Ch/g, 'Ч')
+                     .replace(/cH/g, 'ч')
+                     .replace(/ch/g, 'ч')
+                     .replace(/SH/g, 'Ш')
+                     .replace(/Sh/g, 'Ш')
+                     .replace(/sH/g, 'ш')
+                     .replace(/sh/g, 'ш');
+            
+            const cyrillicMap = {
+                'A': 'А', 'a': 'а', 'Á': 'А\u0301', 'á': 'а\u0301',
+                'K': 'К', 'k': 'к',
+                'M': 'М', 'm': 'м',
+                'O': 'О', 'o': 'о', 'Ó': 'О\u0301', 'ó': 'о\u0301',
+                'T': 'Т', 't': 'т',
+                'V': 'В', 'v': 'в',
+                'N': 'Н', 'n': 'н',
+                'R': 'Р', 'r': 'р',
+                'S': 'С', 's': 'с',
+                'U': 'У', 'u': 'у', 'Ú': 'У\u0301', 'ú': 'у\u0301', 'Ü': 'У\u0308', 'ü': 'у\u0308',
+                'J': 'Ж', 'j': 'ж'
+            };
+            
+            const charRegex = /[AaÁáKkMmOoÓóTtVvNnRrSsUuÚúÜüJj]/g;
+            res = res.replace(charRegex, match => cyrillicMap[match] || match);
+            
+            return res;
+        }
+
+        function updateOutput() {
+            let text = transformText(input.value);
+            
+            if (isDisorderActive) {
+                text = applyDisorder(text);
+            }
+            
+            if (isSecurityActive) {
+                text = applySecurity(text);
+            }
+            
+            output.value = text;
+        }
+
+        function updateMode(mode) {
+            currentMode = mode;
+            if (mode === 'basic') {
+                basicBtn.className = "px-5 py-1.5 rounded-md bg-indigo-600 text-white text-sm font-semibold shadow-md transition-all";
+                extremeBtn.className = "px-5 py-1.5 rounded-md text-zinc-400 hover:text-zinc-200 text-sm font-medium transition-all";
+                modeLabel.textContent = "Básico";
+                modeLabel.className = "text-indigo-400 font-bold";
+            } else {
+                extremeBtn.className = "px-5 py-1.5 rounded-md bg-pink-600 text-white text-sm font-semibold shadow-md transition-all";
+                basicBtn.className = "px-5 py-1.5 rounded-md text-zinc-400 hover:text-zinc-200 text-sm font-medium transition-all";
+                modeLabel.textContent = "Extremo";
+                modeLabel.className = "text-pink-400 font-bold";
+            }
+            updateOutput();
+        }
+
+        basicBtn.addEventListener('click', () => updateMode('basic'));
+        extremeBtn.addEventListener('click', () => updateMode('extreme'));
+
+        disorderBtn.addEventListener('click', () => {
+            isDisorderActive = !isDisorderActive;
+            
+            if (isDisorderActive) {
+                disorderBtn.classList.remove('bg-zinc-800/80', 'text-zinc-400', 'border-white/10');
+                disorderBtn.classList.add('bg-amber-600', 'text-white', 'border-transparent', 'shadow-[0_0_15px_rgba(217,119,6,0.4)]');
+            } else {
+                disorderBtn.classList.add('bg-zinc-800/80', 'text-zinc-400', 'border-white/10');
+                disorderBtn.classList.remove('bg-amber-600', 'text-white', 'border-transparent', 'shadow-[0_0_15px_rgba(217,119,6,0.4)]');
+            }
+            
+            updateOutput();
+        });
+
+        securityBtn.addEventListener('click', () => {
+            isSecurityActive = !isSecurityActive;
+            
+            if (isSecurityActive) {
+                securityBtn.classList.remove('bg-zinc-800/80', 'text-zinc-400', 'border-white/10');
+                securityBtn.classList.add('bg-emerald-600', 'text-white', 'border-transparent', 'shadow-[0_0_15px_rgba(16,185,129,0.4)]');
+                securityLabel.textContent = "Activa (Cirílica)";
+                securityLabel.className = "text-emerald-400 font-bold";
+            } else {
+                securityBtn.classList.add('bg-zinc-800/80', 'text-zinc-400', 'border-white/10');
+                securityBtn.classList.remove('bg-emerald-600', 'text-white', 'border-transparent', 'shadow-[0_0_15px_rgba(16,185,129,0.4)]');
+                securityLabel.textContent = "Inactiva";
+                securityLabel.className = "text-zinc-500 font-bold";
+            }
+            
+            updateOutput();
+        });
+
+        input.addEventListener('input', updateOutput);
+
+        clearBtn.addEventListener('click', () => {
+            input.value = '';
+            output.value = '';
+            input.focus();
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (!output.value) return;
+            
+            navigator.clipboard.writeText(output.value).then(() => {
+                toast.classList.remove('opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0');
+                }, 2000);
+            }).catch(err => {
+                output.select();
+                document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                
+                toast.classList.remove('opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0');
+                }, 2000);
+            });
+        });
+
+    </script>
+</body>
+</html>
